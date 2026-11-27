@@ -28,6 +28,43 @@ values
   ('Islamic Religious Studies'), ('English Language'), ('French'), ('History')
 on conflict (name) do nothing;
 
+insert into public.topics (subject_id, name)
+select s.id, t.topic
+from public.subjects s
+join (values
+  ('Use of English','Grammar'), ('Mathematics','Number Operations'), ('Biology','Cell Structure'),
+  ('Chemistry','Acids and Bases'), ('Physics','Motion'), ('Government','Democracy'),
+  ('Economics','Scarcity'), ('Commerce','Trade'), ('Accounting','Ledger'), ('Literature in English','Prose'),
+  ('Geography','Map Work'), ('Agricultural Science','Crop Production')
+) as t(subject_name, topic)
+  on t.subject_name = s.name
+on conflict (subject_id, name) do nothing;
+
+insert into public.questions (subject_id, topic_id, source_type, content, options, correct_option, explanation, difficulty, published)
+select s.id, t.id, 'ai', q.content,
+  jsonb_build_object('A', q.option_a, 'B', q.option_b, 'C', q.option_c, 'D', q.option_d),
+  q.correct_option, q.explanation, 'JAMB Standard', true
+from (values
+  ('Use of English','Grammar','Choose the sentence that is grammatically correct.','She have two books.','She has two books.','She having two books.','She haves two books.','B','The subject ''she'' takes the singular verb ''has''.'),
+  ('Mathematics','Number Operations','If 3x + 5 = 20, what is the value of x?','3','5','7','15','B','Subtract 5 from both sides to get 3x = 15, then divide by 3 to get x = 5.'),
+  ('Biology','Cell Structure','Which organelle is known as the powerhouse of the cell?','Nucleus','Ribosome','Mitochondrion','Vacuole','C','Mitochondria release energy through cellular respiration.'),
+  ('Chemistry','Acids and Bases','Which of these substances is acidic?','Soap solution','Sodium hydroxide','Hydrochloric acid','Sodium chloride','C','Hydrochloric acid releases hydrogen ions in solution.'),
+  ('Physics','Motion','A car travels 120 metres in 20 seconds. What is its average speed?','4 m/s','6 m/s','60 m/s','240 m/s','B','Average speed equals distance divided by time: 120 / 20 = 6 m/s.'),
+  ('Government','Democracy','Which is a major feature of a democratic system?','One-party rule','Free and fair elections','Military appointment','Absolute monarchy','B','Democracy allows citizens to choose representatives through regular free and fair elections.'),
+  ('Economics','Scarcity','The basic economic problem is caused by limited resources and','Unlimited wants','Low population','High taxation','Free goods','A','Scarcity arises because human wants exceed available resources.'),
+  ('Commerce','Trade','Trade between people in different countries is called','Retail trade','Internal trade','International trade','Barter','C','International trade involves the exchange of goods and services across countries.'),
+  ('Accounting','Ledger','What does a debit entry generally record in an asset account?','Decrease in asset','Increase in asset','Increase in liability','Decrease in expense','B','Asset accounts normally increase on the debit side.'),
+  ('Literature in English','Prose','The central message of a literary work is also called','Plot','Theme','Setting','Character','B','The theme is the central idea or message explored in a work.'),
+  ('Geography','Map Work','The angular distance of a place north or south of the Equator is called','Longitude','Latitude','Altitude','Bearing','B','Latitude measures angular distance north or south of the Equator.'),
+  ('Agricultural Science','Crop Production','Which practice helps maintain soil fertility?','Continuous cropping','Crop rotation','Bush burning','Overgrazing','B','Crop rotation improves soil use and can reduce nutrient depletion.')
+) as q(subject_name, topic_name, content, option_a, option_b, option_c, option_d, correct_option, explanation)
+join public.subjects s on s.name = q.subject_name
+join public.topics t on t.subject_id = s.id and t.name = q.topic_name
+where not exists (
+  select 1 from public.questions existing
+  where existing.subject_id = s.id and existing.topic_id = t.id and existing.content = q.content
+);
+
 create table if not exists public.topics (
   id uuid primary key default gen_random_uuid(),
   subject_id uuid references public.subjects(id) on delete cascade,
