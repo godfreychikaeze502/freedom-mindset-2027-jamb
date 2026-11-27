@@ -20,6 +20,14 @@ create table if not exists public.subjects (
   is_active boolean not null default true
 );
 
+insert into public.subjects (name)
+values
+  ('Use of English'), ('Mathematics'), ('Biology'), ('Chemistry'), ('Physics'),
+  ('Government'), ('Economics'), ('Commerce'), ('Accounting'), ('Literature in English'),
+  ('Geography'), ('Agricultural Science'), ('Christian Religious Studies'),
+  ('Islamic Religious Studies'), ('English Language'), ('French'), ('History')
+on conflict (name) do nothing;
+
 create table if not exists public.topics (
   id uuid primary key default gen_random_uuid(),
   subject_id uuid references public.subjects(id) on delete cascade,
