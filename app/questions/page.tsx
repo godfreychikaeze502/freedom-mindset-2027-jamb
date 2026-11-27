@@ -23,33 +23,23 @@ export default function QuestionsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function guard() {
-      if (!isSupabaseConfigured) {
-        window.location.href = '/login';
-        return;
-      }
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) {
-        window.location.href = '/login';
-        return;
-      }
-      const profile = await supabase.from('profiles').select('is_paid,is_active').eq('id', data.session.user.id).maybeSingle();
-      if (!profile.data?.is_paid || profile.data?.is_active === false) {
-        window.location.href = '/payment';
-        return;
-      }
-      loadQuestions();
-    }
-    guard();
+    loadQuestions();
   }, [subject, year]);
 
   async function loadQuestions() {
     setLoading(true);
+    if (!isSupabaseConfigured) {
+      setQuestions([]);
+      setLoading(false);
+      return;
+    }
     let query = supabase
       .from("questions")
       .select("id, content, year, source_type, options, correct_option, explanation, subjects(name)")
       .eq("published", true)
-      .order("created_at", { ascending: false });
+      .eq("source_type", "ai")
+      .order("created_at", { ascending: false })
+      .limit(50);
 
     if (year) query = query.eq("year", year);
 
@@ -66,7 +56,11 @@ export default function QuestionsPage() {
     <main className="authPage" style={{ alignItems: "flex-start", padding: 24 }}>
       <section className="paymentCard" style={{ maxWidth: 900 }}>
         <Link href="/dashboard" style={{ color: "#1649c7", fontWeight: 800 }}>← Back to dashboard</Link>
-        <h1>Past Questions & Practice</h1>
+        <h1>Free JAMB Practice Trial</h1>
+        <div style={{ background: '#fff7d6', border: '1px solid #f5b301', borderRadius: 10, padding: 14, marginBottom: 16 }}>
+          <strong>Free trial: 50 AI practice questions</strong>
+          <p style={{ margin: '6px 0 0', color: '#657189', fontSize: 13 }}>These are practice questions, not official JAMB past questions. Register and pay ₦1,000 for the full question bank.</p>
+        </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
           <div className="field">
