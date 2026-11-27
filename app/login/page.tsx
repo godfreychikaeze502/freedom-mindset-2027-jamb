@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { GraduationCap } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 export default function Login(){
  const [email,setEmail]=useState('');
@@ -11,6 +11,7 @@ export default function Login(){
  const [error,setError]=useState('');
  async function submit(e:React.FormEvent){
   e.preventDefault(); setLoading(true); setError('');
+  if (!isSupabaseConfigured) { setError('Authentication is not configured. Add the Supabase environment keys and redeploy.'); setLoading(false); return; }
   const {error}=await supabase.auth.signInWithPassword({email,password});
   if(error) setError(error.message); else window.location.href='/dashboard';
   setLoading(false);

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 type Question = {
   id: string;
@@ -23,7 +23,24 @@ export default function QuestionsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadQuestions();
+    async function guard() {
+      if (!isSupabaseConfigured) {
+        window.location.href = '/login';
+        return;
+      }
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        window.location.href = '/login';
+        return;
+      }
+      const profile = await supabase.from('profiles').select('is_paid,is_active').eq('id', data.session.user.id).maybeSingle();
+      if (!profile.data?.is_paid || profile.data?.is_active === false) {
+        window.location.href = '/payment';
+        return;
+      }
+      loadQuestions();
+    }
+    guard();
   }, [subject, year]);
 
   async function loadQuestions() {

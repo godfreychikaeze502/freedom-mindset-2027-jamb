@@ -1,14 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LayoutDashboard,Users,BookOpen,Clock3,BrainCircuit,MessageCircle,Settings,GraduationCap,LogOut } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 export default function Admin(){
  const [status,setStatus]=useState('');
+ const [checking,setChecking]=useState(true);
+ useEffect(()=>{async function guard(){if(!isSupabaseConfigured){window.location.href='/login';return}const {data}=await supabase.auth.getSession();if(!data.session){window.location.href='/login';return}const profile=await supabase.from('profiles').select('role').eq('id',data.session.user.id).maybeSingle();if(profile.data?.role!== 'admin'){window.location.href='/dashboard';return}setChecking(false)}guard()},[]);
  const [uploading,setUploading]=useState(false);
  const cards=[['Registered Students','0'],['Paid Students','0'],['Unpaid Students','0'],['Total Revenue','₦0'],['Questions','0'],['AI Questions','0'],['Examinations','0'],['Exam Attempts','0']];
+
+ if(checking)return <main className="authPage"><p>Checking administrator access...</p></main>;
 
  async function uploadCsv(event:React.ChangeEvent<HTMLInputElement>){
   const file=event.target.files?.[0];
