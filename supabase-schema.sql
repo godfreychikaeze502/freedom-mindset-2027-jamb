@@ -238,6 +238,23 @@ drop policy if exists "profiles own update" on public.profiles;
 drop policy if exists "profiles read own" on public.profiles;
 drop policy if exists "profiles update own safe fields" on public.profiles;
 drop policy if exists "profiles admin all" on public.profiles;
+drop policy if exists "published subjects read" on public.subjects;
+drop policy if exists "subjects admin manage" on public.subjects;
+drop policy if exists "topics read" on public.topics;
+drop policy if exists "topics admin manage" on public.topics;
+drop policy if exists "questions admin manage" on public.questions;
+drop policy if exists "payments read own or admin" on public.payments;
+drop policy if exists "exams paid read" on public.examinations;
+drop policy if exists "examinations admin manage" on public.examinations;
+drop policy if exists "exam questions paid read" on public.examination_questions;
+drop policy if exists "exam questions admin manage" on public.examination_questions;
+drop policy if exists "attempts own read and insert" on public.examination_attempts;
+drop policy if exists "attempts own insert" on public.examination_attempts;
+drop policy if exists "attempts admin manage" on public.examination_attempts;
+drop policy if exists "bookmarks own manage" on public.bookmarks;
+drop policy if exists "tickets own read insert" on public.support_tickets;
+drop policy if exists "tickets own insert" on public.support_tickets;
+drop policy if exists "tickets admin manage" on public.support_tickets;
 
 create policy "profiles read own" on public.profiles
 for select using (auth.uid() = id or public.is_admin());
